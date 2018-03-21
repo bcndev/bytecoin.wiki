@@ -2,7 +2,7 @@
 
 Bytecoin is split into two separate services - `bytecoind` and `walletd`. This is a direct consequence of the anonymity concept Bytecoin is built upon.
 
-`bytecoind` service is responsible for p2p connections and consensus, it can assemble transactions into blocks, check transactions validity, synchronize and grow blockchain, but it cannot look inside transactions to see transfers between addresses, because this requires access to user secrets (wallet) to do so. 
+`bytecoind` service is responsible for P2P connections and consensus, it can assemble transactions into blocks, check transactions validity, synchronize and grow blockchain, but it cannot look inside transactions to see transfers between addresses, because this requires access to user secrets (wallet) to do so. 
 
 Here comes `walletd` that is designed to work with user wallet being run with a wallet file as a mandatory argument. After getting chain of blocks from `bytecoind`, `walletd` sifts through all transactions with wallet keys to see transfers from and to addresses stored in that wallet file. 
 
@@ -11,6 +11,8 @@ Though this separation is perfect, the most common case is running `bytecoind` a
 You cannot have several `bytecoind`s running on the same machine, because `bytecoind` requires exclusive access to blockchain database stored in Bytecoin data folder. (kind-of exception is running one for mainnet and one for testnet, this works because there is separate Bytecoin data folder for testnet)
 
 In the meantime, you can have as many `walletd`s running as you need, but the same wallet file (actually, wallet file with the same view key) cannot be open by more than one `walletd`. This is because `walletd` requires exclusive access to wallet cache database with a name derived from wallet file view key, stored in Bytecoin data folder.
+
+Security notice: If you operate large sums of money, you should always run `bytecoind` in separate process, so that potential attacks exploiting security vulnerabilities in p2p network code will not get access to address space where wallet keys are stored.
 
 ## Handy examples
 
@@ -25,7 +27,7 @@ $ ./bytecoind
 $ ./walletd --wallet-file=<file> --bytecoind-remote-address=127.0.0.1:8081
 ```
 
-Running a single `walletd` with external `bytecoind` on a different machine (in beta you can only use IP-address instead of host name, like "my-bytecoind.my-hoster.com"):
+Running a single `walletd` with external `bytecoind` on a different machine (if not using https, you can only use IP-address):
 ```
 $ ./bytecoind
 $ ./walletd --wallet-file=<file> --bytecoind-remote-address=137.28.14.69:8081
@@ -41,3 +43,9 @@ We had to specify different bind port for accessing second `walletd`, because po
 
 We can check them both in GUI wallet, selecting "Connect to remote `walletd`" command in Wallet menu, and typing
 `127.0.0.1:8070` or `127.0.0.1:8071` to connect to each of running `walletd`s.
+
+Running `walletd` with external `bytecoind` on a remote server via https (when using https, you can only use full DNS name):
+```
+$ ./walletd --wallet-file=<file> --bytecoind-remote-address=https://node123.amazon.com:8091
+```
+On your server, you should run `bytecoind` normally with Nginx HTTPS proxy (or amazon load balancer) configured with valid certificate (https://letsencrypt.org is a popular option), listening on port `8091` and redirecting requests to `bytecoind` that listens on port `8081`.
