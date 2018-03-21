@@ -1,54 +1,51 @@
-## Service location
+## Design notes
 
-By default, Bytecoin Node Service (`bytecoind `, Node Daemon) is bound only to `127.0.0.1` (`localhost`) interface, so can be accessed only from the same computer it runs on. This is done to reduce number of external attack vectors. bytecoind itself has access to only public information, but it sometimes runs in the same process with walletd, which has access to wallet keys. To bind to all interfaces, use `--bytecoind-bind-address=0.0.0.0:8081` command line argument (specifying port is mandatory).
+Bytecoin is split into two separate services - `bytecoind` and `walletd`. This is a direct consequence of the anonymity concept Bytecoin is built upon.
 
-To make a JSON PRC request to the `bytecoind ` you should make an HTTP POST request to an entry point:
+`bytecoind` service is responsible for P2P connections and consensus, it can assemble transactions into blocks, check transactions validity, synchronize and grow blockchain, but it cannot look inside transactions to see transfers between addresses, because this requires access to user secrets (wallet) to do so. 
+
+Here comes `walletd` that is designed to work with user wallet being run with a wallet file as a mandatory argument. After getting chain of blocks from `bytecoind`, `walletd` sifts through all transactions with wallet keys to see transfers from and to addresses stored in that wallet file. 
+
+Though this separation is perfect, the most common case is running `bytecoind` and `walletd` on the same computer at the same time. That's why `walletd` has a local copy of `bytecoind` *built-in*. If you run `walletd` without `--bytecoind-remote-address=<ip:port>` parameter, it will run in-process `bytecoind` while `walletd` itself is running. If you run `walletd` with `--bytecoind-remote-address=<ip:port>`, it will try to connect to external `bytecoind` running at the given remote address.
+
+You cannot have several `bytecoind`s running on the same machine, because `bytecoind` requires exclusive access to blockchain database stored in Bytecoin data folder. (kind-of exception is running one for mainnet and one for testnet, this works because there is separate Bytecoin data folder for testnet)
+
+In the meantime, you can have as many `walletd`s running as you need, but the same wallet file (actually, wallet file with the same view key) cannot be open by more than one `walletd`. This is because `walletd` requires exclusive access to wallet cache database with a name derived from wallet file view key, stored in Bytecoin data folder.
+
+Security notice: If you operate large sums of money, you should always run `bytecoind` in separate process, so that potential attacks exploiting security vulnerabilities in p2p network code will not get access to address space where wallet keys are stored.
+
+## Handy examples
+
+Running a single `walletd` with built-in `bytecoind` and default parameters:
 ```
-http://<ip>:<port>/json_rpc
-```
-where:
-* `<ip>` is IPv4 address of `bytecoind ` service. If the service is on local machine, use `127.0.0.1` instead of `localhost`.
-* `<port>` is TCP port of `bytecoind `. By default the service is bound to `8081`.
-
-### Curl template
-
-```
-curl -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: application/json-rpc' -d '{"jsonrpc": "2.0", "id": "<id>", "method": "<method>", "params": {<params>}}'
+$ ./walletd --wallet-file=<file>
 ```
 
-## Methods
+Running a single `walletd` with external `bytecoind` on the same machine (in beta you can only use `127.0.0.1` instead of `localhost`):
+```
+$ ./bytecoind
+$ ./walletd --wallet-file=<file> --bytecoind-remote-address=127.0.0.1:8081
+```
 
-### Getting information about blockchain
+Running a single `walletd` with external `bytecoind` on a different machine (if not using https, you can only use IP-address):
+```
+$ ./bytecoind
+$ ./walletd --wallet-file=<file> --bytecoind-remote-address=137.28.14.69:8081
+```
 
-| Method             | Description                                                 |
-|--------------------|-------------------------------------------------------------|
-| `get_status`       | Returns status of `bytecoind`.                              |
-| `sync_blocks`      | Gets blockchain blocks for walletd and block explorer sync. |
-| `sync_mem_pool`    | Gets difference to transaction pool.                        |
-| `check_send_proof` | Checks validity of send proof.                              |
+Running two `walletd`s with external `bytecoind` on the same machine:
+```
+$ ./bytecoind
+$ ./walletd --wallet-file=<file1> --bytecoind-remote-address=127.0.0.1:8081
+$ ./walletd --wallet-file=<file2> --walletd-bind-address=127.0.0.1:8071 --bytecoind-remote-address=127.0.0.1:8081
+```
+We had to specify different bind port for accessing second `walletd`, because port `8070` is already used by first `walletd`.
 
-### Creating transactions
+We can check them both in GUI wallet, selecting "Connect to remote `walletd`" command in Wallet menu, and typing
+`127.0.0.1:8070` or `127.0.0.1:8071` to connect to each of running `walletd`s.
 
-| Method               | Description                                                           |
-| -------------------- | ----------------------------------------------------------------------|
-| `get_random_outputs` | Is used by `walletd` to get mix-ins when building transaction.        |
-| `send_transaction`   | Adds transaction to pool. Usually should be called through `walletd`. |
-
-### Mining (new version)
-
-| Method               | Description                    |
-| -------------------- | -------------------------------|
-| `get_currency_id`    | Returns hash of genesis block. |
-| `get_block_template` | Gets block for mining.         |
-| `submit_block`       | Submits mined block.           |
-
-### Mining (legacy version)
-
-| Method                   | Description                    |
-|--------------------------|--------------------------------|
-| `getcurrencyid`          | Returns hash of genesis block. |
-| `getblocktemplate`       | Gets block for mining.         |
-| `submitblock`            | Submits mined block.           |
-| `getlastblockheader`     | Gets last block header.        |
-| `getblockheaderbyhash`   | Gets block header by hash.     |
-| `getblockheaderbyheight` | Gets block header by height. Warning: This legacy method starts counting from 1, so if you set height to 5000, you will get header with height 4999. |
+Running `walletd` with external `bytecoind` on a remote server via https (when using https, you can only use full DNS name):
+```
+$ ./walletd --wallet-file=<file> --bytecoind-remote-address=https://node123.amazon.com:8091
+```
+On your server, you should run `bytecoind` normally with Nginx HTTPS proxy (or amazon load balancer) configured with valid certificate (https://letsencrypt.org is a popular option), listening on port `8091` and redirecting requests to `bytecoind` that listens on port `8081`.
