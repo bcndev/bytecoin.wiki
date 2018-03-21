@@ -51,4 +51,4 @@ curl -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: application/json-rpc'
 | `submitblock`            | Submits mined block.           |
 | `getlastblockheader`     | Gets last block header.        |
 | `getblockheaderbyhash`   | Gets block header by hash.     |
-| `getblockheaderbyheight` | Gets block header by height. Warning: This legacy method starts counting from 1, so if you set height to 5000, you will get header with height 4999. |
+| `getblockheaderbyheight` | Gets block header by height. Warning: This legacy method starts counting from `1`, so if you set height to `5000`, you will get header with height `4999`. |
