@@ -26,27 +26,28 @@ curl -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: application/json-rpc'
 
 | Method                                                                          | Description                                                 |
 |---------------------------------------------------------------------------------|-------------------------------------------------------------|
-| [`get_addresses`](Bytecoin-Wallet-Service-JSON-RPC-API#2-get-addresses)         | Returns a list of addresses extracted from the wallet file. |
-| [`get_view_key_pair`](Bytecoin-Wallet-Service-JSON-RPC-API#3-get-view-key-pair) | Returns a view key pair shared by addresses.                |
-| [`create_addresses`](Bytecoin-Wallet-Service-JSON-RPC-API#1-create-addresses)   | Adds addresses into the wallet file.                        |
+| [`get_addresses`](Bytecoin-Wallet-Daemon-JSON-RPC-API#2-get-addresses)         | Returns a list of addresses extracted from the wallet file. |
+| [`get_view_key_pair`](Bytecoin-Wallet-Daemon-JSON-RPC-API#3-get-view-key-pair) | Returns a view key pair shared by addresses.                |
+| [`create_addresses`](Bytecoin-Wallet-Daemon-JSON-RPC-API#1-create-addresses)   | Adds addresses into the wallet file.                        |
 
 ### Balance and history of transfers
 
 | Method                                                                          | Description                                                                   |
 |---------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| [`get_status`](Bytecoin-Wallet-Service-JSON-RPC-API#6-get-status)               | Returns combined status of `walletd` and `bytecoind`.                         |
-| [`get_balance`](Bytecoin-Wallet-Service-JSON-RPC-API#5-get-balance)             | Returns balance for a single address or all addresses.                        |
-| [`get_unspents`](Bytecoin-Wallet-Service-JSON-RPC-API#9-get-unspents)           | Returns balance split into outputs.                                           |
-| [`get_transfers`](Bytecoin-Wallet-Service-JSON-RPC-API#8-get-transfers)         | Allows iterating through history of transfers to/from addresses.              |
-| [`create_send_proof`](Bytecoin-Wallet-Service-JSON-RPC-API#4-create-send-proof) | Creates send-proof that money has been sent to an address.                    |
-| [`get_transaction`](Bytecoin-Wallet-Service-JSON-RPC-API#7-get-transaction)     | Returns transaction (only if it has transfer(s) to/from any address) by hash. |
+| [`get_status`](Bytecoin-Wallet-Daemon-JSON-RPC-API#6-get-status)               | Returns combined status of `walletd` and `bytecoind`.                         |
+| [`get_balance`](Bytecoin-Wallet-Daemon-JSON-RPC-API#5-get-balance)             | Returns balance for a single address or all addresses.                        |
+| [`get_unspents`](Bytecoin-Wallet-Daemon-JSON-RPC-API#9-get-unspents)           | Returns balance split into outputs.                                           |
+| [`get_transfers`](Bytecoin-Wallet-Daemon-JSON-RPC-API#8-get-transfers)         | Allows iterating through history of transfers to/from addresses.              |
+| [`create_send_proof`](Bytecoin-Wallet-Daemon-JSON-RPC-API#4-create-send-proof) | Creates send-proof that money has been sent to an address.                    |
+| [`check_send_proof`](Bytecoin-Wallet-Daemon-JSON-RPC-API#12-check-send-proof)  | Checks correctness of the given send-proof. |
+| [`get_transaction`](Bytecoin-Wallet-Daemon-JSON-RPC-API#7-get-transaction)     | Returns transaction (only if it has transfer(s) to/from any address) by hash. |
 
 ### Sending money
 
 | Method                                                                             | Description                                                                                  |
 |------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------- |
-| [`create_transaction`](Bytecoin-Wallet-Service-JSON-RPC-API#10-create-transaction) | Builds a transaction by specifying transfers you want to make and returns it for inspection. |
-| [`send_transaction`](Bytecoin-Wallet-Service-JSON-RPC-API#11-send-transaction)     | Sends previously created transaction to the network.                                         |
+| [`create_transaction`](Bytecoin-Wallet-Daemon-JSON-RPC-API#10-create-transaction) | Builds a transaction by specifying transfers you want to make and returns it for inspection. |
+| [`send_transaction`](Bytecoin-Wallet-Daemon-JSON-RPC-API#11-send-transaction)     | Sends previously created transaction to the network.                                         |
 
 -----------------------------------------------------------------------------------------------------------------------
 
@@ -148,7 +149,7 @@ Clients, which regard some block height as 'final', should specify that height a
 
 Returns balanced split into 3 categories - `spendable` is the sum of all unlocked unspent non-dust outputs created prior to specified height_or_depth. `spendable_dust` is the same for dust outputs. It can be spent only by specifying anonymity `0` in `create_tranasaction` call. `locked_or_unconfirmed` is sum of all locked or unconfirmed unspent outputs.
 
-If you need introspection into actual outputs, call [`get_unspents`](Bytecoin-Wallet-Service-JSON-RPC-API#9-get-unspents).
+If you need introspection into actual outputs, call [`get_unspents`](Bytecoin-Wallet-Daemon-JSON-RPC-API#9-get-unspents).
 
 #### Input (params)
 
@@ -179,6 +180,7 @@ Get status about state of walletd and bytecoind. If you specify all input parame
 | `transaction_pool_version` | `uint32` | No        | `0`           | Value received in previous `get_status` response. |
 | `incoming_peer_count`      | `uint32` | No        | `0`           | Value received in previous `get_status` response. |
 | `outgoing_peer_count`      | `uint32` | No        | `0`           | Value received in previous `get_status` response. |
+| `lower_level_error`        | `string` | No        | Empty         | Value received in previous `get_status` response. |
 
 #### Output
 
@@ -194,6 +196,7 @@ Get status about state of walletd and bytecoind. If you specify all input parame
 | `transaction_pool_version`         | `uint32` | Adding or removing transaction from pool increments version.                             |
 | `incoming_peer_count`              | `uint32` | Incoming peers to bytecoind.                                                             |
 | `outgoing_peer_count`              | `uint32` | Outgoing peers from bytecoind.                                                           |
+| `lower_level_error`                | `string` | Error on lower level (bytecoind for walletd, etc). |
 | `next_block_effective_median_size` | `uint32` | Created transaction raw size should be less this value, otherwise will not fit in block. |
 
 ### 7. Get transaction
@@ -258,7 +261,7 @@ In addition to blocks with transfers, this method also returns transfers from pr
 
 #### About
 
-This method returns the same information as [`get_balance`](Bytecoin-Wallet-Service-JSON-RPC-API#5-get-balance), but split into individual outputs. Sum of those outputs is always the result of [`get_balance`](Bytecoin-Wallet-Service-JSON-RPC-API#5-get-balance) call (if no changes to `walletd` state happened between those 2 calls).
+This method returns the same information as [`get_balance`](Bytecoin-Wallet-Daemon-JSON-RPC-API#5-get-balance), but split into individual outputs. Sum of those outputs is always the result of [`get_balance`](Bytecoin-Wallet-Daemon-JSON-RPC-API#5-get-balance) call (if no changes to `walletd` state happened between those 2 calls).
 
 Outputs corresponding to `spendable` and `spendable_dust` balance will be returned in `spendable` array, to distinguish them you should look into `output.is_dust` field.
 
@@ -287,17 +290,17 @@ If you leave `spend_address` empty, you should also set `any_spend_address` to t
 
 Usually it is impossible to find set of outputs to transfer exact sum you specify, so `change_address` is required.
 
-`confirmed_height_or_depth` should be set to the same value you use for your [`get_balance`](Bytecoin-Wallet-Service-JSON-RPC-API#5-get-balance) and [`get_transfers`](Bytecoin-Wallet-Service-JSON-RPC-API#8-get-transfers) call. walletd selects random outputs to mix in with your outputs, and should select them from the same finality window, otherwise you risk either losing anonymity (if you set it to low) or making transaction invalid (if you set it too high and blockchain reorganization happens).
+`confirmed_height_or_depth` should be set to the same value you use for your [`get_balance`](Bytecoin-Wallet-Daemon-JSON-RPC-API#5-get-balance) and [`get_transfers`](Bytecoin-Wallet-Daemon-JSON-RPC-API#8-get-transfers) call. walletd selects random outputs to mix in with your outputs, and should select them from the same finality window, otherwise you risk either losing anonymity (if you set it to low) or making transaction invalid (if you set it too high and blockchain reorganization happens).
 
-Setting `fee_per_byte` to 0 is the same as setting it to the value returned by [`get_status`](Bytecoin-Wallet-Service-JSON-RPC-API#6-get-status). You can use larger or smaller value to increase or decrease chance of speedy inclusion in the blockchain.
+Setting `fee_per_byte` to 0 is the same as setting it to the value returned by [`get_status`](Bytecoin-Wallet-Daemon-JSON-RPC-API#6-get-status). You can use larger or smaller value to increase or decrease chance of speedy inclusion in the blockchain.
 
 You should fill in the following fields of transaction: `anonymity`, (optional) `unlock_time`, (optional) `payment_id` and `transfer`s to make. For each transfer you should fill `address` and (positive) `amount` fields.
 
 If you leave `optimization` field empty, walletd will use normal optimization of output denominations (fusion) when creating transaction. This works well when ratio of transactions sent to received is around 1. You can use `minimal` setting for wallets receiving far less transactions than sending, saving a bit of fees. You should use `aggressive` for wallets recieving far more transactions than sending, this setting will use every opportunity to fuse larger number of identical outputs together. As maximum transaction size is limited by block median size, you can give more room for optimization by setting anonymity to as low value as possible. Moreover, if anonymity is set to 0, wallet will prioritize optimizing out dust and crazy (large but not round) denominations of outputs.
 
-You can set `save_history` to false if you save transfers you make in your own database. In case you need to generate send proof later, you will use transfer information from your database as an input to [`create_send_proof`](Bytecoin-Wallet-Service-JSON-RPC-API#4-create-send-proof) call.
+You can set `save_history` to false if you save transfers you make in your own database. In case you need to generate send proof later, you will use transfer information from your database as an input to [`create_send_proof`](Bytecoin-Wallet-Daemon-JSON-RPC-API#4-create-send-proof) call.
 
-You get `binary_transaction` field to later pass to [`send_transaction`](Bytecoin-Wallet-Service-JSON-RPC-API#11-send-transaction), and `transaction` field for inspecting fee and size before sending. `save_history_error` is reported, usually as a result of storing wallet on read-only media.
+You get `binary_transaction` field to later pass to [`send_transaction`](Bytecoin-Wallet-Daemon-JSON-RPC-API#11-send-transaction), and `transaction` field for inspecting fee and size before sending. `save_history_error` is reported, usually as a result of storing wallet on read-only media.
 
 #### Input (params)
 
@@ -340,3 +343,23 @@ Result of call will be `increasefee`, if the memory pool was full and fee was no
 | Field                | Type         | Description      |
 |----------------------|--------------|------------------|
 | `send_result`        | `string`     |  Result of call. |
+
+### 12. Check send proof
+
+#### About
+
+Checks that given send proof is valid and correct.
+
+Result of call will be empty value of `validation_error`, if the given proof is correct.
+
+#### Input (params)
+
+| Field                        | Type     | Mandatory | Default value | Description                      |
+|------------------------------|----------|-----------|---------------|----------------------------------|
+| `send_proof`                 | `string` | Yes       | -             | A send proof for checking.       |
+
+#### Output
+
+| Field                | Type         | Description                                      |
+|----------------------|--------------|--------------------------------------------------|
+| `validation_error`   | `string`     |  Result of call. Empty, if the proof is correct. |
