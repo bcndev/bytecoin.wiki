@@ -14,6 +14,20 @@ In the meantime, you can have as many `walletd`s running as you need, but the sa
 
 Security notice: If you operate large sums of money, you should always run `bytecoind` in separate process, so that potential attacks exploiting security vulnerabilities in p2p network code will not get access to address space where wallet keys are stored.
 
+Note about secrets on command line: `walletd` requires wallet password and HTTP basic authentication parameters to be used by JSON API. It expects them from the standard input (typed by user after launching), because secrets on a command line are security risk. So, if you wish to run `walletd` from script without user interaction, you should run it like this:
+* On Linux and Mac OSX
+  ```
+  $ echo -e "<wallet_password>\n<http_user>:<http_password>" | ./walletd <other parameters>
+  ```
+* On Windows
+  ```
+  C:\> (echo <wallet_password> & echo <http_user>:<http_password>) | ./walletd <other parameters>
+  ```
+* On Windows, if wallet password is empty, we need special syntax to echo empty line
+  ```
+  C:\> (echo( & echo <http_user>:<http_password>) | ./walletd <other parameters>
+  ```
+
 ## Handy examples
 
 Running a single `walletd` with built-in `bytecoind` and default parameters:
