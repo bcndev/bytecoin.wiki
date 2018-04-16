@@ -285,8 +285,8 @@ Outputs corresponding to `spendable` and `spendable_dust` balance will be return
 
 Create and sign transaction by specifying transfers to make.
 
-If you set `spend_address`, the call is limited to the balance of that address.
-If you leave `spend_address` empty, you should also set `any_spend_address` to true, as a protection against bug in your code accidentally leaving spend_address empty. In this case the call can spend all balance of all addresses in a wallet.
+If you set `spend_addresses`, the call is limited to the balance of that addresses.
+If you leave `spend_addresses` empty, you should also set `any_spend_address` to true, as a protection against bug in your code accidentally leaving spend_address empty. In this case the call can spend all balance of all addresses in a wallet.
 
 Usually it is impossible to find set of outputs to transfer exact sum you specify, so `change_address` is required.
 
@@ -307,7 +307,7 @@ You get `binary_transaction` field to later pass to [`send_transaction`](Bytecoi
 | Field                       | Type          | Mandatory | Default value | Description                                |
 |-----------------------------|---------------|-----------|---------------|--------------------------------------------|
 | `transaction`               | `Transaction` | Yes       |  -            | Partly filled transaction.                 |
-| `spend_address`             | `string`      | No        |  Empty        | Address money will be withdrawn from.      |
+| `spend_addresses`             | `[]string`      | No        |  Empty        | Addresses money will be withdrawn from.      |
 | `any_spend_address`         | `bool`        | No        |  `false`      | Required if `spend_address` empty.         |
 | `change_address`            | `string`      | Yes       |  -            | Address where the change will be sent to.  |
 | `confirmed_height_or_depth` | `int32`       | No        |  `-6`         | Confirmed point of finality.               |
