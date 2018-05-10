@@ -12,12 +12,12 @@ http://<ip>:<port>/json_rpc
 ```
 where:
 * `<ip>` is IPv4 address of `walletd` service. If the service is on local machine, use `127.0.0.1` instead of `localhost`.
-* `<port>` is TCP port of `walletd`. By default the service is bound to 8070.
+* `<port>` is TCP port of `walletd`. By default the service is bound to `8070`.
 
 ## Curl template
 
 ```
-curl -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: application/json-rpc' -d '{"jsonrpc": "2.0", "id": "<id>", "method": "<method>", "params": {<params>}}'
+curl -s -u <user>:<pass> -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: application/json-rpc' -d '{"jsonrpc": "2.0", "id": "<id>", "method": "<method>", "params": {<params>}}'
 ```
 
 ## Methods
