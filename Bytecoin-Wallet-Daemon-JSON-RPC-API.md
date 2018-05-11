@@ -175,6 +175,32 @@ Empty
 | `public_view_key` | `string` | Public view key. |
 | `secret_view_key` | `string` | Secret view key. |
 
+#### Example 1
+
+Let's receive a pair of view keys from the current wallet file.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "get_view_key_pair",
+  "params": {}
+}'
+```
+
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "public_view_key": "0f8d6f0373f3c0e2dd2552fb7badb1de9cf3515614e38ef7217ed129e38cecc6",
+    "secret_view_key": "8d44666882744a9f35c9d83b2ded858fddd0b140c4071aab8a8fa403828b5509"
+  }
+}
+```
+
 ### 4. Create send proof
 
 #### About
