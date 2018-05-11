@@ -343,6 +343,42 @@ Get status about state of walletd and bytecoind. If you specify all input parame
 | `lower_level_error`                | `string` | Error on lower level (bytecoind for walletd, etc). |
 | `next_block_effective_median_size` | `uint32` | Created transaction raw size should be less this value, otherwise will not fit in block. |
 
+#### Example 1
+
+Let's do a regular status request.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "get_status",
+  "params": {}
+}'
+```
+
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "incoming_peer_count": 0,
+    "lower_level_error": "",
+    "next_block_effective_median_size": 100000,
+    "outgoing_peer_count": 5,
+    "recommended_fee_per_byte": 100,
+    "top_block_difficulty": 22140079675,
+    "top_block_hash": "32a2c6407b842a9d116b24320d6d055de2d0c3c97c8627792ad5394bb8749b03",
+    "top_block_height": 1526026,
+    "top_block_timestamp": 1525965182,
+    "top_block_timestamp_median": 0,
+    "top_known_block_height": 1526026,
+    "transaction_pool_version": 5
+  }
+}
+```
+
 ### 7. Get transaction
 
 #### About
