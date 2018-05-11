@@ -253,6 +253,63 @@ If you need introspection into actual outputs, call [`get_unspents`](Bytecoin-Wa
 | `spendable_dust`        | `uint64` | Amount that can be spend with anonymity = 0.               |
 | `locked_or_unconfirmed` | `uint64` | Amount that will be available at some point in the future. |
 
+#### Example 1
+
+Let's get balance for all addresses under a depth of 10 blocks.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "get_balance",
+  "params": { "height_or_depth": -10 }
+}'
+```
+
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "locked_or_unconfirmed": 0,
+    "spendable": 40000000000,
+    "spendable_dust": 0
+  }
+}
+```
+
+### Example 2
+
+Lest get balance for an address over a height of 1510000.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "get_balance",
+  "params": {
+    "address": "29r79FxNVquhc3fyhoeNNy8dLnqoWdGEqhagwpG7u5hwK7SF9K6Lup4fortdXLzEqZQkan6xqXb73XiJND3tqnQY6uJTJjy",
+    "height_or_depth": 1510000
+  }
+}'
+```
+
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "locked_or_unconfirmed": 0,
+    "spendable": 40000000000,
+    "spendable_dust": 0
+  }
+}
+```
+
 ### 6. Get status
 
 #### About
