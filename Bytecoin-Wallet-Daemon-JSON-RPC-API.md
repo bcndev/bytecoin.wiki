@@ -127,6 +127,36 @@ Empty
 | `addresses`  | `[]string` | Array of addresses.                     |
 | `view_only`  | `bool`     | Flag indicating if wallet is view-only. |
 
+#### Example 1
+
+Let's request all the addresses in the current wallet file.
+
+__Input:__
+
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "get_addresses",
+  "params": {}
+}'
+```
+
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "addresses": [
+      "29r79FxNVquhc3fyhoeNNy8dLnqoWdGEqhagwpG7u5hwK7SF9K6Lup4fortdXLzEqZQkan6xqXb73XiJND3tqnQY6uJTJjy",
+      "275e2yS1sD6bpNCAbfZa5HH1C3FU8SZnLCSnEE2VLmdi5u373YQNsgCfortdXLzEqZQkan6xqXb73XiJND3tqnQY6stvysa",
+      "232A9qxGyKLanKmP7Q9TBA6Jv1tPx5AxM3ExRFhSijaVYVY4FtboZDSfortdXLzEqZQkan6xqXb73XiJND3tqnQY6yJMXXL"
+    ],
+    "view_only": false
+  }
+}
+```
 
 ### 3. Get view key pair
 
