@@ -26,9 +26,9 @@ curl -s -u <user>:<pass> -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: a
 
 | Method                                                                          | Description                                                 |
 |---------------------------------------------------------------------------------|-------------------------------------------------------------|
+| [`create_addresses`](Bytecoin-Wallet-Daemon-JSON-RPC-API#1-create-addresses)   | Adds addresses into the wallet file.                        |
 | [`get_addresses`](Bytecoin-Wallet-Daemon-JSON-RPC-API#2-get-addresses)         | Returns a list of addresses extracted from the wallet file. |
 | [`get_view_key_pair`](Bytecoin-Wallet-Daemon-JSON-RPC-API#3-get-view-key-pair) | Returns a view key pair shared by addresses.                |
-| [`create_addresses`](Bytecoin-Wallet-Daemon-JSON-RPC-API#1-create-addresses)   | Adds addresses into the wallet file.                        |
 
 ### Balance and history of transfers
 
