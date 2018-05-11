@@ -282,7 +282,7 @@ __Output:__
 
 ### Example 2
 
-Lest get balance for an address over a height of 1510000.
+Let's get balance for an address over a height of 1510000.
 
 __Input:__
 ```
