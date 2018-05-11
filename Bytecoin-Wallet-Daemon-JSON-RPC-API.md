@@ -282,7 +282,7 @@ __Output:__
 
 ### Example 2
 
-Let's get balance for an address over a height of 1510000.
+Let's get balance for an address over a height of 1526550.
 
 __Input:__
 ```
@@ -291,8 +291,8 @@ curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: ap
   "id": "0",
   "method": "get_balance",
   "params": {
-    "address": "29r79FxNVquhc3fyhoeNNy8dLnqoWdGEqhagwpG7u5hwK7SF9K6Lup4fortdXLzEqZQkan6xqXb73XiJND3tqnQY6uJTJjy",
-    "height_or_depth": 1510000
+    "address": "2AGmhxRPbK3BtiyUz7vc4hHTj4n2cPdiWTHXgfHmPow5gr83GAkEsKLTE8muA6umGAEU78k7L4LmyAi7Efk4EwKoShnPYwR",
+    "height_or_depth": 1526550
   }
 }'
 ```
@@ -304,7 +304,7 @@ __Output:__
   "jsonrpc": "2.0",
   "result": {
     "locked_or_unconfirmed": 0,
-    "spendable": 40000000000,
+    "spendable": 99000000,
     "spendable_dust": 0
   }
 }
