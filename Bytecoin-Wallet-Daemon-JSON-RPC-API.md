@@ -79,7 +79,7 @@ Before this method returns, it performs fdatasync on wallet file, so if you add 
 
 #### Example 1
 
-Let's create 2 new addresses.
+Let's create two new addresses.
 
 __Input:__
 ```
