@@ -459,6 +459,48 @@ Outputs corresponding to `spendable` and `spendable_dust` balance will be return
 | `spendable`             | `[]Output` | Outputs that can be spent.                                  |
 | `locked_or_unconfirmed` | `[]Output` | Outputs that will be available at some point in the future. |
 
+#### Example 1
+
+Let's view unpsents for a specific address under a depth of 10 blocks.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "get_unspents",
+  "params": {
+    "address": "2AGmhxRPbK3BtiyUz7vc4hHTj4n2cPdiWTHXgfHmPow5gr83GAkEsKLTE8muA6umGAEU78k7L4LmyAi7Efk4EwKoShnPYwR",
+    "height_or_depth": -10
+  }
+}'
+```
+
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "locked_or_unconfirmed": [],
+    "spendable": [
+      {
+        "address": "2AGmhxRPbK3BtiyUz7vc4hHTj4n2cPdiWTHXgfHmPow5gr83GAkEsKLTE8muA6umGAEU78k7L4LmyAi7Efk4EwKoShnPYwR",
+        "amount": 40000000000,
+        "dust": false,
+        "global_index": 774666,
+        "height": 1525878,
+        "index_in_transaction": 1,
+        "key_image": "21a396a27f5b0a1355e97bff39bca3536cb2021e40fe910095cdaae70ca4aed1",
+        "public_key": "e74a16298807c861bd0899b223fc3b05f1b437f84b66cf93632497748782990c",
+        "transaction_public_key": "916f280847248695ef030070ad71b9cd3c6a9c36e46e6c765bbacf759f163a70",
+        "unlock_time": 0
+      }
+    ]
+  }
+}
+```
+
 ### 10. Create transaction
 
 #### About
