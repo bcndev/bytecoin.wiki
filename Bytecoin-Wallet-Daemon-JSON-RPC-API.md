@@ -57,7 +57,7 @@ curl -s -u <user>:<pass> -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: a
 
 This methods either adds new or imports existing addresses (with corresponding spend keys) into a wallet file. To generate a new random key pair (and address, of course), you append an empty string to `secret_spend_keys` array. To import an existing address, you append its secret spend key to `secret_spend_keys` array. If you import existing addresses created some time ago, specify creation_timestamp so `walletd` can rescan blockchain starting from that point of time, looking for transactions to/from those addresses.
 
-Adding exising secret spend key is not an error, it will just return corresponding address together with that key.
+Adding existing secret spend key is not an error, it will just return corresponding address together with that key.
 
 This method returns arrays of addresses and secret spend keys, where each address corresponds to each secret key.
 
@@ -77,6 +77,37 @@ Before this method returns, it performs fdatasync on wallet file, so if you add 
 | `secret_spend_keys`  | `[]string` | Array of created secret spend keys. |
 | `addresses`          | `[]string` | Array of created addresses.         |
 
+#### Example 1
+
+Let's create 2 new addresses.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "create_addresses",
+  "params": { "secret_spend_keys": ["", ""] }
+}'
+```
+
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "addresses": [
+      "232A9qxGyKLanKmP7Q9TBA6Jv1tPx5AxM3ExRFhSijaVYVY4FtboZDSfortdXLzEqZQkan6xqXb73XiJND3tqnQY6yJMXXL",
+      "275e2yS1sD6bpNCAbfZa5HH1C3FU8SZnLCSnEE2VLmdi5u373YQNsgCfortdXLzEqZQkan6xqXb73XiJND3tqnQY6stvysa"
+    ],
+    "secret_spend_keys": [
+      "5506af58782aaae7603d80bcca0785affa2289e70242624eb3af28f8ca03bb02",
+      "50b3e1b926ca731b634c6084532daf1796775ed54a91cd89371363bb43b4d907"
+    ]
+  }
+}
+```
 
 ### 2. Get addresses
 
