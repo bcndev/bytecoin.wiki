@@ -282,7 +282,7 @@ __Output:__
 
 ### Example 2
 
-Let's get balance for an address over a height of 1526550.
+Let's get balance for address `2AGmhxRPbK3BtiyUz7vc4hHTj4n2cPdiWTHXgfHmPow5gr83GAkEsKLTE8muA6umGAEU78k7L4LmyAi7Efk4EwKoShnPYwR` over a height of 1526550.
 
 __Input:__
 ```
@@ -461,7 +461,7 @@ Outputs corresponding to `spendable` and `spendable_dust` balance will be return
 
 #### Example 1
 
-Let's view unpsents for a specific address under a depth of 10 blocks.
+Let's view unpsents for address `2AGmhxRPbK3BtiyUz7vc4hHTj4n2cPdiWTHXgfHmPow5gr83GAkEsKLTE8muA6umGAEU78k7L4LmyAi7Efk4EwKoShnPYwR` under a depth of 10 blocks.
 
 __Input:__
 ```
