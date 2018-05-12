@@ -545,6 +545,41 @@ You get `binary_transaction` field to later pass to [`send_transaction`](Bytecoi
 | `transaction`        | `Transaction` |  Transaction for inspecting.      |
 | `save_history_error` | `string`      |  Only not empty for an error.     |
 
+#### Example 1
+
+Let's create a transaction, which transfers `100000000` AU to address `29G3eSESciB1m7pqJdxYyfFTBLe2i5miycP4XmgUb3npM6aZC5P35SBMkZ6uqNKMuM8D13UM7J5x1iJFbTvCGUEyBft3ajD` from address `2AGmhxRPbK3BtiyUz7vc4hHTj4n2cPdiWTHXgfHmPow5gr83GAkEsKLTE8muA6umGAEU78k7L4LmyAi7Efk4EwKoShnPYwR` and returns change to address `21JAGNBAxDfJYJ61GBiAEXKV9k3J4EqXLE2XHjKPMLHeZey7fTY2ip6TE8muA6umGAEU78k7L4LmyAi7Efk4EwKoSe7rzPe`.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "create_transaction",
+  "params": {
+    "transaction": {
+      "anonymity": 6,
+      "payment_id": "",
+      "transfers": [
+        {
+          "address": "29G3eSESciB1m7pqJdxYyfFTBLe2i5miycP4XmgUb3npM6aZC5P35SBMkZ6uqNKMuM8D13UM7J5x1iJFbTvCGUEyBft3ajD",
+          "amount": 100000000
+        }
+      ]
+    },
+    "spend_addresses": [
+      "2AGmhxRPbK3BtiyUz7vc4hHTj4n2cPdiWTHXgfHmPow5gr83GAkEsKLTE8muA6umGAEU78k7L4LmyAi7Efk4EwKoShnPYwR"
+    ],
+    "change_address": "21JAGNBAxDfJYJ61GBiAEXKV9k3J4EqXLE2XHjKPMLHeZey7fTY2ip6TE8muA6umGAEU78k7L4LmyAi7Efk4EwKoSe7rzPe",
+    "optimization": "minimal"
+  }
+}'
+```
+
+__Output:__
+```
+TODO
+```
+
 ### 11. Send transaction
 
 #### About
