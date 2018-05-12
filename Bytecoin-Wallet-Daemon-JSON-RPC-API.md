@@ -1,20 +1,20 @@
 ## Introduction
 
-Bytecoin Wallet Service (`walletd`, Bytecoin RPC Wallet) is designed to manage user account being operating together with a Bytecoin Node. To start `walletd` you must pass path to a [wallet file](Wallet-File) as a command-line parameter which identifies the context the service will work within.
+The Bytecoin Wallet Daemon (`walletd`, Bytecoin RPC Wallet) is designed to manage a user's account while operating together with a [Bytecoin Node Daemon](Bytecoin-Node-Daemon-JSON-RPC-API). To start the `walletd` you must pass a path to a [wallet file](Wallet-File) as a command-line parameter which identifies the context the service will work within.
 
-## Service location
+## Service Location
 
-By default, Bytecoin Wallet Service is bound only to `127.0.0.1` (`localhost`) interface, so can be accessed only from the same computer it runs on. To bind it to all interfaces, use `--walletd-bind-address=0.0.0.0:8070` command line argument (specifying port is mandatory).
+By default, the Bytecoin Wallet Daemon is only bound to `127.0.0.1` (`localhost`) interface, so it can only be reached from the same computer it runs on. To bind it to all interfaces, use `--walletd-bind-address=0.0.0.0:8070` command line argument (note that specifying port is mandatory).
 
 To make a JSON PRC request to the `walletd` you should make an HTTP POST request to an entry point:
 ```
 http://<ip>:<port>/json_rpc
 ```
 where:
-* `<ip>` is IPv4 address of `walletd` service. If the service is on local machine, use `127.0.0.1` instead of `localhost`.
+* `<ip>` is the IPv4 address of the `walletd` service. If the service is on a local machine, use `127.0.0.1` instead of `localhost`.
 * `<port>` is TCP port of `walletd`. By default the service is bound to `8070`.
 
-## Curl template
+## Curl Template
 
 ```
 curl -s -u <user>:<pass> -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: application/json-rpc' -d '{"jsonrpc": "2.0", "id": "<id>", "method": "<method>", "params": {<params>}}'
@@ -51,17 +51,17 @@ curl -s -u <user>:<pass> -X POST http://<ip>:<port>/json_rpc -H 'Content-Type: a
 
 -----------------------------------------------------------------------------------------------------------------------
 
-### 1. Create addresses
+### 1. Create Addresses
 
 #### About
 
-This methods either adds new or imports existing addresses (with corresponding spend keys) into a wallet file. To generate a new random key pair (and address, of course), you append an empty string to `secret_spend_keys` array. To import an existing address, you append its secret spend key to `secret_spend_keys` array. If you import existing addresses created some time ago, specify creation_timestamp so `walletd` can rescan blockchain starting from that point of time, looking for transactions to/from those addresses.
+Either adds new or imports existing addresses (with corresponding spend keys) into a wallet file. To generate a new random key pair (and address, of course), you append an empty string to a `secret_spend_keys` array. To import an existing address, you append its secret spend key to a `secret_spend_keys` array. If you import existing addresses created some time ago, specify `creation_timestamp` so the `walletd` can rescan the blockchain starting from that point of time, looking for transactions to/from those addresses.
 
-Adding existing secret spend key is not an error, it will just return corresponding address together with that key.
+Adding an existing secret spend key is not an error, it will just return a corresponding address together with that key.
 
-This method returns arrays of addresses and secret spend keys, where each address corresponds to each secret key.
+This method returns arrays of both addresses and secret spend keys, where each address corresponds to each secret key.
 
-Before this method returns, it performs fdatasync on wallet file, so if you add lots of addresses, it makes sense to batch them instead of calling this method individually per address.
+Before this method returns, it performs `fdatasync` on the wallet file, so if you add lots of addresses, it makes sense to batch them instead of calling this method individually per address.
 
 #### Input (params)
 
@@ -109,12 +109,12 @@ __Output:__
 }
 ```
 
-### 2. Get addresses
+### 2. Get Addresses
 
 #### About
 
-Returns an array of all addresses stored in a wallet file. If `view_only` flag is true, there is no
-secret spend keys in the file, so you cannot spend money from any address.
+Returns an array of all addresses stored in a wallet file. If `view_only` flag is `true`, there are no
+secret spend keys in the file, so the `walletd` is allowed to spend money from any address.
 
 #### Input (params)
 
@@ -158,7 +158,7 @@ __Output:__
 }
 ```
 
-### 3. Get view key pair
+### 3. Get View Key Pair
 
 #### About
 
@@ -201,15 +201,15 @@ __Output:__
 }
 ```
 
-### 4. Create send proof
+### 4. Create Send Proof
 
 #### About
 
-Creates a send proof certifying that money has actually been sent by the caller in a specified transaction to an address.
-If you leave addresses empty, you get a proof for every address used in the transaction, which is not stored in wallet file (so no proofs for change). This works only if there is <wallet-file>.history folder with the corresponding transaction history.
-If you set array of addresses, you get proof for every address actually used in transaction. GUI client can use address book in an attempt to guess addresses in case there is no history stored for a particular transaction.
+Creates a send proof certifying that the money has actually been sent by the caller in a specified transaction to an address.
+If you leave the field `addresses` empty, you get a proof for every address used in the transaction, which is not stored in a wallet file (so no proofs for change). This works only if there is a `<wallet-file>.history` folder with the corresponding transaction history.
+If you set an array of addresses, you get a proof for every address actually used in a transaction. The GUI client can use the address book in an attempt to guess addresses in case there is no history stored for a particular transaction.
 
-Message is any user text. It will be included in proof and become part of it, changing message is impossible without destroying proof validity. So user can include personal info or some challenge there to proof that they really created the proof.
+The field `message` is any user text. It will be included in the proof and become part of it so that changing the `message` would be impossible without destroying the proof validity. So a user can include personal info or some challenge there to prove that they have really created the proof.
 
 Returns an array of generated proofs or empty array if no proofs has been generated (this usually happens if no money has been actually sent to specified addresses in specified transaction)
 
