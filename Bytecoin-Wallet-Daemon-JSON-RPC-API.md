@@ -601,22 +601,48 @@ Result of call will be `increasefee`, if the memory pool was full and fee was no
 |----------------------|--------------|------------------|
 | `send_result`        | `string`     |  Result of call. |
 
-### 12. Check send proof
+### 12. Check Send Proof
 
 #### About
 
 Checks that given send proof is valid and correct.
 
-Result of call will be empty value of `validation_error`, if the given proof is correct.
+Result of the call will be empty value of `validation_error`, if the given proof is correct.
 
 #### Input (params)
 
 | Field                        | Type     | Mandatory | Default value | Description                      |
 |------------------------------|----------|-----------|---------------|----------------------------------|
-| `send_proof`                 | `string` | Yes       | -             | A send proof for checking.       |
+| `send_proof`                 | `string` | Yes       | -             | A send proof to check.           |
 
 #### Output
 
 | Field                | Type         | Description                                      |
 |----------------------|--------------|--------------------------------------------------|
 | `validation_error`   | `string`     |  Result of call. Empty, if the proof is correct. |
+
+#### Example 1
+
+Let's check a send proof, created by the `create_send_proof` method.
+
+__Input:__
+```
+curl -s -u user:pass -X POST http://127.0.0.1:8070/json_rpc -H 'Content-Type: application/json-rpc' -d '{
+  "jsonrpc": "2.0",
+  "id": "0",
+  "method": "check_send_proof",
+  "params": {
+    "send_proof": "{\"address\":\"25EQfFBJ7FzEDKaEWVjkHtF3u3G8bB7WcbMzjtyCQYyu6hUCCxT3jf76e5Fy5eS9Ao8rt5pch3JA4GWiwRw5aBxWF8D99PB\",\"amount\":500000000,\"message\":\"We HODL!\",\"proof\":\"XW1FoL55kFRXZGiUCphVPH8kmSzC9cv3WXhQD33dZXQw6V8to48ycZriSdPJQkUVRc5fE7cB3vpa98vKMfVPQekWMWNKze5TdH9EnPHUo4XNnSRPj9KWDcdsVaBARKWRPtBF\",\"transaction_hash\":\"b8ac7af5098bb304fa2e7b383d2192a3a63eda217092113b6a4ce625e419c046\"}"
+  }
+}'
+```
+__Output:__
+```
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "validation_error": ""
+  }
+}
+```
